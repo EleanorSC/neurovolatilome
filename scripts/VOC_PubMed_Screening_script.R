@@ -78,6 +78,8 @@
 #
 # =============================================================================
 
+#Neuropsychiatric volatilome paper screening script
+
 
 #install.packages(
 #  c('rentrez', 'xml2', 'dplyr', 'stringr', 'purrr', 'tibble', 'openxlsx','tidyr', 'networkD3', 'htmlwidgets', 'ggplot2', 'wesanderson')
@@ -1004,7 +1006,7 @@ voc_execute_stage <- function(STAGE, output_dir) {
     "thermal desorption",
     "solid phase microextraction"
   )
-
+  
   brain <- c(
     "neuropsychiatr*",
     "neurologic*",
@@ -1248,7 +1250,7 @@ voc_execute_stage <- function(STAGE, output_dir) {
     "Mitochondrial Diseases",
     "Amino Acid Metabolism, Inborn Errors"
   )
-
+  
   # Four distinct retrieval routes; avoid generic chemistry/phenotype combinations.
   brain <- unique(c(setdiff(brain, c(
     "depress*", "neurologic*", "neuropsychiatr*", "psychiatric",
@@ -1259,39 +1261,39 @@ voc_execute_stage <- function(STAGE, output_dir) {
     "depression", "depressive disorder*", "major depression",
     "anxiety disorder*", "schizophren*"))
   brain_mesh <- setdiff(brain_mesh, c("Mood Disorders", "Demyelinating Diseases",
-    "Cerebrovascular Disorders", "Mitochondrial Diseases",
-    "Amino Acid Metabolism, Inborn Errors", "Neurodegenerative Diseases",
-    "Neurodevelopmental Disorders", "Cognition Disorders"))
+                                      "Cerebrovascular Disorders", "Mitochondrial Diseases",
+                                      "Amino Acid Metabolism, Inborn Errors", "Neurodegenerative Diseases",
+                                      "Neurodevelopmental Disorders", "Cognition Disorders"))
   # Explicit volatile terminology; no generic analytical methods in this route.
   voc <- c("volatile organic compound*", "volatile compound*", "volatile metabolite*",
-    "volatile biomarker*", "volatile profil*", "volatile signature*",
-    "volatile molecule*", "volatile emission*", "volatile fingerprint*",
-    "volatilome", "volatilomics", "volatomics", "breathomics", "breathprint*",
-    "breath metabolom*", "breath fingerprint*", "exhaled molecule*",
-    "exhaled metabolite*", "electronic nose*", "e-nose", "eNose",
-    "artificial olfact*", "artificial nose*", "body odor*", "body odour*",
-    "skin volatile*", "skin emission*", "sebum volatile*", "sebum profil*",
-    "sebum metabolom*", "urinary volatile*", "urine volatile*", "fecal volatile*",
-    "faecal volatile*", "stool volatile*", "sweat volatile*", "salivary volatile*",
-    "cerumen volatile*", "earwax volatile*", "volatile sulfur compound*",
-    "volatile sulphur compound*", "fetor hepaticus", "maple syrup odor",
-    "maple syrup odour")
+           "volatile biomarker*", "volatile profil*", "volatile signature*",
+           "volatile molecule*", "volatile emission*", "volatile fingerprint*",
+           "volatilome", "volatilomics", "volatomics", "breathomics", "breathprint*",
+           "breath metabolom*", "breath fingerprint*", "exhaled molecule*",
+           "exhaled metabolite*", "electronic nose*", "e-nose", "eNose",
+           "artificial olfact*", "artificial nose*", "body odor*", "body odour*",
+           "skin volatile*", "skin emission*", "sebum volatile*", "sebum profil*",
+           "sebum metabolom*", "urinary volatile*", "urine volatile*", "fecal volatile*",
+           "faecal volatile*", "stool volatile*", "sweat volatile*", "salivary volatile*",
+           "cerumen volatile*", "earwax volatile*", "volatile sulfur compound*",
+           "volatile sulphur compound*", "fetor hepaticus", "maple syrup odor",
+           "maple syrup odour")
   voc_mesh <- character()
   voc_targeted <- c("ethane", "pentane", "butane", "isoprene", "ethylene",
-    "acetone", "carbon disulfide", "carbon disulphide", "alkane*", "hydrocarbon*",
-    "3-methyl-2-hexenoic acid", "trimethylamine")
+                    "acetone", "carbon disulfide", "carbon disulphide", "alkane*", "hydrocarbon*",
+                    "3-methyl-2-hexenoic acid", "trimethylamine")
   voc_compound_mesh <- character()
   voc_sampling <- c("breath", "exhaled air", "exhalation", "alveolar air",
-    "expired air", "respiratory air", "headspace", "sebum", "sweat",
-    "axillary secretion*", "cerumen", "earwax", "skin emission*",
-    "thermal desorption", "solid phase microextraction", "HS-SPME")
+                    "expired air", "respiratory air", "headspace", "sebum", "sweat",
+                    "axillary secretion*", "cerumen", "earwax", "skin emission*",
+                    "thermal desorption", "solid phase microextraction", "HS-SPME")
   voc_sampling_mesh <- character()
   voc_platform <- c("gas chromatograph*", "GC-MS", "GC-IMS", "GC-FID",
-    "PTR-MS", "SIFT-MS", "SESI-HRMS", "photoacoustic spectroscop*",
-    "gas sensor array*", "electronic nose*", "artificial nose*")
+                    "PTR-MS", "SIFT-MS", "SESI-HRMS", "photoacoustic spectroscop*",
+                    "gas sensor array*", "electronic nose*", "artificial nose*")
   platform_mesh_search <- character()
   fatty <- c("short-chain fatty acid*", "short chain fatty acid*",
-    "branched-chain fatty acid*", "volatile fatty acid*")
+             "branched-chain fatty acid*", "volatile fatty acid*")
   # SCFA route: require fatty-acid terminology in title and a specimen in text.
   # This is a focused supplementary search, not a comprehensive SCFA review.
   tagged <- function(terms, mesh = character(), field = "Title/Abstract") unique(c(
@@ -1304,10 +1306,10 @@ voc_execute_stage <- function(STAGE, output_dir) {
     Compounds = list(tagged(voc_targeted), tagged(voc_sampling), phenotype),
     Platforms = list(tagged(voc_platform), tagged(voc_sampling), phenotype),
     Fatty_acids = list(tagged(fatty, field = "Title"),
-      tagged(voc_specimen), tagged(brain, field = "Title")))
+                       tagged(voc_specimen), tagged(brain, field = "Title")))
   query <- paste(vapply(routes, function(r) paste(vapply(r, or_block,
-    character(1)), collapse = " AND "), character(1)), collapse = " OR ")
-
+                                                         character(1)), collapse = " AND "), character(1)), collapse = " OR ")
+  
   # Workbook helper: filters, frozen header, dropdowns, readable widths.
   book <- function(tables, file, dropdowns = list()) {
     check_new(file)
@@ -1409,9 +1411,9 @@ voc_execute_stage <- function(STAGE, output_dir) {
     }), use.names = FALSE)
     preflight_n <- length(unique(preflight_ids))
     schizophrenia_controls <- c("18262322", "18433512", "21115087", "8227439",
-      "7629295", "16049378", "26021720", "35171077", "37045476", "37298866")
+                                "7629295", "16049378", "26021720", "35171077", "37045476", "37298866")
     control_audit <- data.frame(PMID = schizophrenia_controls,
-      Retrieved = schizophrenia_controls %in% preflight_ids)
+                                Retrieved = schizophrenia_controls %in% preflight_ids)
     print(control_audit)
     write_csv(control_audit, "Schizophrenia_retrieval_audit.csv")
     message('PREFLIGHT UNIQUE PUBLICATIONS: ', preflight_n,
@@ -2413,4 +2415,847 @@ View(voc_final)
 
 # Publications by individual disorder
 if (exists("voc_disorder_plot", envir = voc_screening_run, inherits = FALSE)) print(voc_screening_run$voc_disorder_plot)
+
+
+
+# Further manual screening
+
+manual_exclusions <- list(
+  
+  "Environmental or occupational VOC exposure" = c(
+    30823556, # Environmental contaminants and metabolic syndrome; stroke only mentioned as background
+    9756676,  # Economic burden of exposure to VOC-contaminated drinking water
+    19101834  # Toxicological safety assessment of trichloroethane
+  ),
+  
+  "Chemical toxicity and substance exposure" = c(
+    27788591, # Chloroform poisoning and measurement of exogenous chloroform
+    23212210, # Fatal detergent ingestion; forensic toxicology
+    23861338, # Fatalities associated with recreational drug 5-IT
+    12742697, # Fatal intoxication involving dizocilpine
+    14578020, # Urinary ethyl glucuronide during alcohol detoxification
+    10595840  # Urinary ethanol excretion following water-induced diuresis
+  ),
+  
+  "Pharmaceutical detection and therapeutic drug monitoring" = c(
+    33621796, # Analytical determination of serum valproic acid
+    32476010, # Detection of methamphetamine and amphetamine as selegiline metabolites
+    30654481, # Analytical quantification of antipsychotic drugs in plasma
+    31155143, # Measurement of sodium valproate in dried blood spots
+    23200379, # Development of extraction fibre for valproic acid measurement
+    21641738, # Postmortem quantification of venlafaxine
+    23131307, # Postmortem redistribution of sertraline
+    22677651, # Analytical determination of pregabalin in urine and pharmaceuticals
+    16893687, # Quantification of selegiline and desmethylselegiline
+    10689575, # Incorporation of migraine medication into beard hair
+    10689581, # Clozapine concentrations in plasma, hair and sweat
+    43098127  # Pharmacokinetics and metabolism of administered sepiapterin
+  ),
+  
+  "Animal-only or preclinical research" = c(
+    32602743, # Experimental glioma model investigating faecal SCFAs
+    42653419, # Rat model of IBS and depression treated with larval peptides
+    40254847, # SCFA alterations following polysaccharide treatment in AD mice
+    39159556, # Experimental glioblastoma model and SCFA supplementation
+    35654991, # Toluene-induced encephalopathy in rats; human stem cells used therapeutically
+    36740856  # Canine detection of chronic wasting disease in cervids
+  ),
+  
+  "Human microbiome data without direct human VOC measurement" = c(
+    39134825, # Human microbiome comparison but SCFA measurements reported in PD mice
+    37854034, # Malassezia species identified using molecular microbiology rather than VOC profiling
+    36965360, # Metagenomic profiling of SCFA-producing bacteria rather than SCFA concentrations
+    41339503  # Human microbiome and inflammatory markers; SCFA-related pathways and cell experiments
+  ),
+  
+  "Reviews, perspectives and non-primary research" = c(
+    34833630, # Perspective on semiconductor gas sensors for skin diagnostics
+    28396623, # Proposed Mediterranean dietary intervention for schizophrenia
+    42579351, # Conceptual framework for interpreting SCFA research in AD
+    41502197  # Commentary on SCFAs and hepatic encephalopathy
+  ),
+  
+  "Analytical methods without relevant disease-associated VOC measurements" = c(
+    32608093, # Chemical synthesis and characterisation of dimethyltryptamine
+    15468143, # Nonvolatile amino acids converted into volatile derivatives for GC-MS
+    28085216, # General analytical method for urinary VOC determination
+    27689777, # Measurement of xenon in experimental liposome formulations
+    39289421  # Methodological investigation of sebum storage stability
+  ),
+  
+  "Food, plant or industrial VOC research" = c(
+    39925206  # Plant-derived compounds and proposed pharmacological applications in depression
+  ),
+  
+  "No relevant neurological or neuropsychiatric VOC phenotype" = c(
+    9259227   # Occupational differences in suicide and depression; no relevant VOC measurement
+  )
+  
+)
+
+
+#This adds 39 proposed exclusions.
+#AKA Papers requiring individual full-text review from me
+# considerwhether we intend to include treatment-associated changes in endogenous VOCs,
+#general cognitive phenotypes and chemically derivatised metabolites.
+#
+
+manual_review_required <- list(
+  
+  "Therapeutic intervention rather than disease-associated VOC profiling" = c(
+    41350593, 41261535, 39856212, 36904292,
+    33855040, 12193682, 29760294, 6419536,
+    35602217
+  ),
+  
+  "Uncertain eligibility of neurological or psychiatric phenotype" = c(
+    31443499, 23835985, 33192639, 36796440,
+    37032600, 41259824, 43098127
+  ),
+  
+  "Uncertain chemical eligibility or direct VOC measurement" = c(
+    28565794, 12743223, 37701324, 26021720
+  ),
+  
+  "Insufficient abstract information" = c(
+    43048133
+  ),
+  
+  "Potentially overlapping cohorts or secondary analyses" = c(
+    18262322, 18433512, 31041379, 33655068,
+    40664681
+  ),
+  
+  "Environmental exposure or chemical safety" = c(
+    9756676, 19101834, 30823556
+  ),
+  
+  "Drug monitoring, pharmaceutical analysis or forensic toxicology" = c(
+    10595840, 10689581, 10689575, 14578020,
+    12742697, 16893687, 21641738, 23131307,
+    22677651, 23212210, 23200379, 23861338,
+    27788591, 30654481, 31155143, 32608093,
+    33621796, 32476010, 42962311
+  ),
+  
+  "Ineligible analyte or analytical development" = c(
+    15468143, 27689777, 28085216
+  ),
+  
+  "Non-primary research" = c(
+    28396623, 34833630, 42579351
+  ),
+  
+  "Animal-only research" = c(
+    35654991, 36740856, 42653419
+  ),
+  
+  "No relevant phenotype-specific VOC analysis" = c(
+    9259227, 40362860, 42833252
+  )
+)
+
+
+
+
+# NOTE Publications I need to check
+# 40514676	Harshman et al., 2025	Experimentally induced hypoxia and cognitive dysfunction rather than an established neurological disorder. Exclude if experimental physiological perturbations are outside scope.
+# 42193332	Candrea et al., 2026	IBS, anxiety and autoimmune disorders. Establish whether SCFAs were directly quantified and whether anxiety was clinically ascertained.
+# 41589469	Li et al., 2026	H. pylori infection in AD. The principal reported metabolite is a bile acid derivative, rather than a conventional VOC. Verify whether eligible VOCs were measured.
+# 41014409	Mangaroo-Pillay et al., 2025	GC×GC-TOFMS metabolomics in tuberculous meningitis. Establish whether the reported metabolites are natively volatile or rendered volatile through derivatisation.
+# 42542820	Cohen et al., 2026	Urinary biomarkers of mild TBI. Verify the chemical eligibility of the measured biomarkers.
+# 27212435	Wang et al., 2016	ALS breath profiling. The four reported discriminatory compounds have questionable native volatility, including an ammonium salt and a phosphonic acid derivative. Chemical identification warrants scrutiny.
+# 42096323	Zouganeli et al., 2026	Ketogenic dietary intervention in paediatric epilepsy, using parents as controls. Primarily examines treatment-associated metabolic changes.
+# 42803756	Fricke et al., 2026	Breath signatures of antiseizure medication response and tolerability. Eligibility depends on whether treatment-response biomarkers are within scope.
+# 40020893	Weng et al., 2025	Amisulpride-associated changes in SCFAs and gene expression in schizophrenia. Check whether baseline disease-associated differences were examined.
+# 31476741	Tiele et al., 2019	PKU breath malodour associated with dietary protein substitutes. However, it includes a healthy control group and reports null disease-group differences, so I would lean towards retaining it.
+
+
+
+# Preserve original dataset
+voc_final_original <- voc_final
+
+# Combine PMIDs for removal
+exclude_pmids <- unique(as.character(c(
+  unlist(manual_exclusions),
+  unlist(manual_review_required)
+)))
+
+# Store removed publications separately
+voc_removed <- voc_final %>%
+  filter(as.character(PMID) %in% exclude_pmids)
+
+# Update voc_final
+voc_final <- voc_final %>%
+  filter(!as.character(PMID) %in% exclude_pmids) %>%
+  arrange(as.integer(Year), First_author)
+
+# Summarise screening attrition
+cat(
+  "Original publications:", nrow(voc_final_original),
+  "\nPublications removed:", nrow(voc_removed),
+  "\nRemaining publications:", nrow(voc_final),
+  "\n"
+)
+
+View(voc_final)
+
+
+
+
+
+
+
+
+
+
+# Figures
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(ggplot2)
+library(forcats)
+library(scales)
+library(patchwork)
+library(tibble)
+library(wesanderson)
+
+root <- path.expand("~/Documents/VOCs_project/data")
+
+figure_dir <- file.path(root, "figures", "voc_final")
+
+dir.create(
+  figure_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# Use the current in-memory screening dataset; no CSV import.
+stopifnot(exists("voc_final"), is.data.frame(voc_final))
+required_columns <- c("PMID", "Year", "Candidate_phenotype_group",
+                      "Candidate_disorder", "Candidate_biospecimen", "Candidate_platform")
+stopifnot(all(required_columns %in% names(voc_final)))
+cleaned <- voc_final %>%
+  as_tibble() %>%
+  mutate(PMID = as.character(PMID), Year = as.integer(as.character(Year))) %>%
+  distinct(PMID, .keep_all = TRUE)
+stopifnot(nrow(cleaned) > 0, any(!is.na(cleaned$Year)))
+
+n_publications <- nrow(cleaned)
+
+# Colour palettes
+
+zissou <- wes_palette(
+  "Zissou1", 5, type = "discrete"
+)
+
+zissou_continuous <- wes_palette(
+  "Zissou1", 100, type = "continuous"
+)
+
+phenotype_colours <- c(
+  "Neurodegenerative disorders" = "#3B9AB2",
+  "Other neurological disorders" = "#78B7C5",
+  "Neuropsychiatric disorders" = "#E1AF00",
+  "Neurodevelopmental disorders" = "#EBCC2A",
+  "Prodromal neurocognitive phenotypes" = "#E67E22",
+  "Neurometabolic disorders" = "#F21A00"
+)
+
+specimen_colours <- c(
+  "Urine" = "#EBCB35",
+  "Breath" = "#3B9AB2",
+  "Blood" = "#B52B32",
+  "Sebum" = "#E88B32",
+  "Stool" = "#79513A",
+  "Sweat" = "#A4D5DE",
+  "Saliva" = "#7EAD91",
+  "Skin" = "#D8AD94",
+  "Other" = "#999999",
+  "CSF" = "#8073AC",
+  "Earwax" = "#B89B65",
+  "Semen" = "#B0B0B0"
+)
+
+# Common plotting theme
+
+theme_voc <- theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      face = "bold", size = 15
+    ),
+    plot.subtitle = element_text(
+      colour = "grey40", size = 11
+    ),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(colour = "grey20"),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold"),
+    strip.text = element_text(face = "bold"),
+    plot.caption = element_text(
+      colour = "grey45", hjust = 0
+    ),
+    plot.margin = margin(12, 15, 12, 12)
+  )
+
+# Helper function to split multi-label classifications
+
+make_long <- function(data, column, new_name) {
+  
+  data %>%
+    select(PMID, Year, all_of(column)) %>%
+    rename(!!new_name := all_of(column)) %>%
+    separate_rows(all_of(new_name), sep = ";\\s*") %>%
+    mutate(
+      across(all_of(new_name), str_trim)
+    ) %>%
+    filter(
+      !is.na(.data[[new_name]]),
+      .data[[new_name]] != ""
+    ) %>%
+    distinct(PMID, Year, .data[[new_name]])
+}
+
+phenotype_long <- make_long(
+  cleaned,
+  "Candidate_phenotype_group",
+  "Phenotype_group"
+)
+
+disorder_long <- make_long(
+  cleaned,
+  "Candidate_disorder",
+  "Disorder"
+)
+
+specimen_long <- make_long(
+  cleaned,
+  "Candidate_biospecimen",
+  "Biospecimen"
+)
+
+platform_long <- make_long(
+  cleaned,
+  "Candidate_platform",
+  "Platform"
+)
+
+# Common figure export function
+
+save_figure <- function(plot, filename,
+                        width = 10, height = 7) {
+  
+  ggsave(
+    file.path(figure_dir, paste0(filename, ".pdf")),
+    plot,
+    width = width,
+    height = height,
+    bg = "white"
+  )
+  
+  ggsave(
+    file.path(figure_dir, paste0(filename, ".png")),
+    plot,
+    width = width,
+    height = height,
+    dpi = 600,
+    bg = "white"
+  )
+}
+
+
+
+annual_data <- cleaned %>%
+  filter(!is.na(Year)) %>%
+  count(Year, name = "N") %>%
+  complete(
+    Year = seq(min(Year), max(Year)),
+    fill = list(N = 0)
+  ) %>%
+  arrange(Year) %>%
+  mutate(Cumulative = cumsum(N))
+
+p_annual <- ggplot(
+  annual_data,
+  aes(Year, N, fill = N)
+) +
+  geom_col(width = 0.85) +
+  scale_fill_gradientn(
+    colours = zissou_continuous,
+    limits = c(0, max(annual_data$N)),
+    name = "Publications"
+  ) +
+  scale_x_continuous(
+    breaks = seq(1970, 2030, 5)
+  ) +
+  labs(
+    title = "Growth of neurovolatilomics research",
+    subtitle = paste(n_publications, "candidate publications"),
+    x = NULL,
+    y = "Annual publications"
+  ) +
+  theme_voc
+
+print(p_annual)
+
+p_cumulative <- ggplot(
+  annual_data,
+  aes(Year, Cumulative)
+) +
+  geom_area(
+    fill = "#78B7C5",
+    alpha = 0.35
+  ) +
+  geom_line(
+    colour = "#3B9AB2",
+    linewidth = 1.2
+  ) +
+  scale_x_continuous(
+    breaks = seq(1975, 2030, 5)
+  ) +
+  labs(
+    x = "Publication year",
+    y = "Cumulative publications"
+  ) +
+  theme_voc
+
+p_growth <- p_annual / p_cumulative +
+  plot_annotation(tag_levels = "A")
+
+print(p_growth)
+
+save_figure(
+  p_growth,
+  "01_publication_growth",
+  width = 11,
+  height = 8
+)
+
+phenotype_frequency <- phenotype_long %>%
+  count(Phenotype_group, name = "N") %>%
+  mutate(
+    Percentage = 100 * N / n_publications
+  )
+
+p_phenotype <- ggplot(
+  phenotype_frequency,
+  aes(
+    x = N,
+    y = fct_reorder(Phenotype_group, N),
+    fill = Phenotype_group
+  )
+) +
+  geom_col(width = 0.7) +
+  geom_text(
+    aes(label = sprintf("%d (%.1f%%)", N, Percentage)),
+    hjust = -0.12,
+    size = 3.6
+  ) +
+  scale_fill_manual(values = phenotype_colours) +
+  scale_x_continuous(
+    expand = expansion(mult = c(0, 0.30))
+  ) +
+  labs(
+    title = "Phenotypic distribution of neurovolatilomics research",
+    x = "Publications",
+    y = NULL
+  ) +
+  theme_voc +
+  theme(legend.position = "none")
+
+print(p_phenotype)
+
+save_figure(
+  p_phenotype,
+  "02_phenotype_groups",
+  width = 10,
+  height = 5
+)
+
+disorder_frequency <- disorder_long %>%
+  count(Disorder, name = "N", sort = TRUE)
+
+p_disorders <- disorder_frequency %>%
+  slice_max(N, n = 25, with_ties = FALSE) %>%
+  ggplot(
+    aes(N, fct_reorder(Disorder, N))
+  ) +
+  geom_segment(
+    aes(
+      x = 0,
+      xend = N,
+      yend = fct_reorder(Disorder, N)
+    ),
+    colour = "grey80",
+    linewidth = 0.8
+  ) +
+  geom_point(
+    colour = "#3B9AB2",
+    size = 4
+  ) +
+  geom_text(
+    aes(label = N),
+    hjust = -0.7,
+    size = 3.5
+  ) +
+  scale_x_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    title = "Most frequently investigated brain health phenotypes",
+    subtitle = "Top 25 candidate disorders",
+    x = "Publications",
+    y = NULL
+  ) +
+  theme_voc
+
+print(p_disorders)
+
+save_figure(
+  p_disorders,
+  "03_disorder_frequency",
+  width = 10,
+  height = 9
+)
+
+top_disorders <- disorder_frequency %>%
+  slice_max(N, n = 20, with_ties = FALSE) %>%
+  pull(Disorder)
+
+disorder_temporal <- disorder_long %>%
+  filter(
+    Disorder %in% top_disorders,
+    !is.na(Year)
+  ) %>%
+  mutate(
+    Period = paste0(
+      floor(Year / 5) * 5,
+      "–",
+      floor(Year / 5) * 5 + 4
+    )
+  ) %>%
+  count(Disorder, Period, name = "N") %>%
+  complete(
+    Disorder = top_disorders,
+    Period = paste0(seq(floor(min(annual_data$Year)/5)*5, floor(max(annual_data$Year)/5)*5, by = 5), "–", seq(floor(min(annual_data$Year)/5)*5, floor(max(annual_data$Year)/5)*5, by = 5) + 4),
+    fill = list(N = 0)
+  ) %>%
+  mutate(
+    Disorder = factor(
+      Disorder,
+      levels = rev(top_disorders)
+    )
+  )
+
+p_temporal_phenotype <- ggplot(
+  disorder_temporal,
+  aes(Period, Disorder, fill = N)
+) +
+  geom_tile(
+    colour = "white",
+    linewidth = 0.6
+  ) +
+  geom_text(
+    aes(label = if_else(N > 0, as.character(N), "")),
+    size = 3
+  ) +
+  scale_fill_gradientn(
+    colours = c("grey97", zissou_continuous),
+    name = "Publications"
+  ) +
+  labs(
+    title = "Temporal evolution of phenotype-specific research",
+    subtitle = "Publication frequency within five-year periods",
+    x = "Publication period",
+    y = NULL
+  ) +
+  theme_voc +
+  theme(
+    axis.text.x = element_text(
+      angle = 45, hjust = 1
+    ),
+    panel.grid = element_blank()
+  )
+
+print(p_temporal_phenotype)
+
+save_figure(
+  p_temporal_phenotype,
+  "04_temporal_phenotype_heatmap",
+  width = 12,
+  height = 9
+)
+
+specimen_frequency <- specimen_long %>%
+  count(Biospecimen, name = "N") %>%
+  mutate(
+    Percentage = 100 * N / n_publications
+  )
+
+p_specimens <- ggplot(
+  specimen_frequency,
+  aes(
+    N,
+    fct_reorder(Biospecimen, N),
+    fill = Biospecimen
+  )
+) +
+  geom_col(width = 0.65) +
+  geom_text(
+    aes(label = sprintf("%d (%.1f%%)", N, Percentage)),
+    hjust = -0.1,
+    size = 3.8
+  ) +
+  scale_fill_manual(values = specimen_colours) +
+  scale_x_continuous(
+    expand = expansion(mult = c(0, 0.25))
+  ) +
+  labs(
+    title = "Biospecimen landscape of neurovolatilomics",
+    x = "Publications",
+    y = NULL
+  ) +
+  theme_voc +
+  theme(legend.position = "none")
+
+print(p_specimens)
+
+save_figure(
+  p_specimens,
+  "05_biospecimen_distribution",
+  width = 9,
+  height = 5
+)
+
+disorder_specimen <- disorder_long %>%
+  select(PMID, Disorder) %>%
+  inner_join(
+    specimen_long %>%
+      select(PMID, Biospecimen),
+    by = "PMID",
+    relationship = "many-to-many"
+  ) %>%
+  distinct(PMID, Disorder, Biospecimen) %>%
+  count(
+    Disorder,
+    Biospecimen,
+    name = "N"
+  ) %>%
+  filter(Disorder %in% top_disorders) %>%
+  complete(
+    Disorder = top_disorders,
+    Biospecimen = sort(unique(specimen_long$Biospecimen)),
+    fill = list(N = 0)
+  ) %>%
+  mutate(
+    Disorder = factor(
+      Disorder,
+      levels = rev(top_disorders)
+    )
+  )
+
+p_disorder_specimen <- ggplot(
+  disorder_specimen,
+  aes(Biospecimen, Disorder)
+) +
+  geom_tile(
+    fill = "grey97",
+    colour = "white"
+  ) +
+  geom_point(
+    data = filter(disorder_specimen, N > 0),
+    aes(size = N, fill = Biospecimen),
+    shape = 21,
+    colour = "grey25",
+    stroke = 0.3,
+    alpha = 0.9
+  ) +
+  scale_size_area(
+    max_size = 13,
+    name = "Publications"
+  ) +
+  scale_fill_manual(
+    values = specimen_colours,
+    guide = "none"
+  ) +
+  labs(
+    title = "Biospecimen architecture of brain health research",
+    subtitle = "Publication-level phenotype and biospecimen co-classifications",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_voc +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(
+      angle = 45, hjust = 1
+    )
+  )
+
+print(p_disorder_specimen)
+
+save_figure(
+  p_disorder_specimen,
+  "06_phenotype_biospecimen_matrix",
+  width = 11,
+  height = 10
+)
+
+disorder_specimen_normalised <- disorder_specimen %>%
+  mutate(Disorder = as.character(Disorder)) %>%
+  left_join(
+    disorder_frequency %>%
+      rename(Total_publications = N),
+    by = "Disorder"
+  ) %>%
+  mutate(
+    Proportion = N / Total_publications,
+    Disorder = factor(
+      Disorder,
+      levels = rev(top_disorders)
+    )
+  )
+
+p_specimen_normalised <- ggplot(
+  disorder_specimen_normalised,
+  aes(Biospecimen, Disorder, fill = Proportion)
+) +
+  geom_tile(colour = "white") +
+  geom_text(
+    aes(
+      label = if_else(
+        N > 0,
+        percent(Proportion, accuracy = 1),
+        ""
+      )
+    ),
+    size = 3
+  ) +
+  scale_fill_gradientn(
+    colours = c("grey97", zissou_continuous),
+    labels = label_percent(),
+    limits = c(0, 1),
+    name = "Proportion"
+  ) +
+  labs(
+    title = "Relative biospecimen representation across disorders",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_voc +
+  theme(panel.grid = element_blank())
+
+print(p_specimen_normalised)
+
+save_figure(
+  p_specimen_normalised,
+  "06b_normalised_biospecimen_matrix",
+  width = 11,
+  height = 10
+)
+
+platform_frequency <- platform_long %>%
+  count(Platform, name = "N", sort = TRUE)
+
+p_platform <- ggplot(
+  platform_frequency,
+  aes(N, fct_reorder(Platform, N))
+) +
+  geom_col(
+    fill = "#3B9AB2",
+    width = 0.65
+  ) +
+  geom_text(
+    aes(label = N),
+    hjust = -0.3,
+    size = 4
+  ) +
+  scale_x_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    title = "Analytical platforms used in neurovolatilomics",
+    x = "Publications",
+    y = NULL
+  ) +
+  theme_voc
+
+print(p_platform)
+
+save_figure(
+  p_platform,
+  "07_analytical_platforms",
+  width = 9,
+  height = 5
+)
+platform_temporal <- platform_long %>%
+  filter(!is.na(Year)) %>%
+  count(Year, Platform, name = "N") %>%
+  complete(
+    Year = seq(min(Year), max(Year)),
+    Platform,
+    fill = list(N = 0)
+  ) %>%
+  group_by(Platform) %>%
+  arrange(Year, .by_group = TRUE) %>%
+  mutate(Cumulative = cumsum(N)) %>%
+  ungroup()
+
+platform_colours <- setNames(
+  wes_palette(
+    "Zissou1",
+    length(unique(platform_temporal$Platform)),
+    type = "continuous"
+  ),
+  sort(unique(platform_temporal$Platform))
+)
+
+p_platform_temporal <- ggplot(
+  platform_temporal,
+  aes(
+    Year,
+    Cumulative,
+    colour = Platform
+  )
+) +
+  geom_step(linewidth = 1.2) +
+  scale_colour_manual(values = platform_colours) +
+  labs(
+    title = "Technological evolution of neurovolatilomics",
+    subtitle = "Cumulative publications by analytical platform",
+    x = "Publication year",
+    y = "Cumulative publications",
+    colour = "Platform"
+  ) +
+  theme_voc
+
+print(p_platform_temporal)
+
+save_figure(
+  p_platform_temporal,
+  "08_temporal_platform_landscape",
+  width = 11,
+  height = 6
+)
+
+message("Figures saved to: ", figure_dir)
+message("Unique candidate publications: ", n_publications)
+
+
+p_all <- wrap_plots(
+  p_growth,
+  #p_phenotype,
+  p_disorders,
+ # p_temporal_phenotype,
+ #p_specimens,
+ #p_disorder_specimen,
+ #p_specimen_normalised,
+ #p_platform,
+ #p_platform_temporal,
+  ncol = 3
+)
+
+print(p_all)
 
