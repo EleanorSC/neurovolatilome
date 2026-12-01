@@ -2510,7 +2510,7 @@ manual_review_required <- list(
   
   "Uncertain eligibility of neurological or psychiatric phenotype" = c(
     31443499, 23835985, 33192639, 36796440,
-    37032600, 41259824, 43098127
+    37032600, 41259824, 43098127, 40514676
   ),
   
   "Uncertain chemical eligibility or direct VOC measurement" = c(
@@ -2530,12 +2530,12 @@ manual_review_required <- list(
     9756676, 19101834, 30823556
   ),
   
-  "Drug monitoring, pharmaceutical analysis or forensic toxicology" = c(
+  "Drug monitoring, treatment response study, or other pharmaceutical analysis or forensic toxicology" = c(
     10595840, 10689581, 10689575, 14578020,
     12742697, 16893687, 21641738, 23131307,
     22677651, 23212210, 23200379, 23861338,
     27788591, 30654481, 31155143, 32608093,
-    33621796, 32476010, 42962311
+    33621796, 32476010, 42962311, 42803756
   ),
   
   "Ineligible analyte or analytical development" = c(
@@ -2547,7 +2547,7 @@ manual_review_required <- list(
   ),
   
   "Animal-only research" = c(
-    35654991, 36740856, 42653419
+    35654991, 36740856, 42653419, 42542820
   ),
   
   "No relevant phenotype-specific VOC analysis" = c(
@@ -2559,7 +2559,7 @@ manual_review_required <- list(
 
 
 # NOTE Publications I need to check
-# 40514676	Harshman et al., 2025	Experimentally induced hypoxia and cognitive dysfunction rather than an established neurological disorder. Exclude if experimental physiological perturbations are outside scope.
+# ! YES REMOVE 40514676	Harshman et al., 2025	Experimentally induced hypoxia and cognitive dysfunction rather than an established neurological disorder. Exclude if experimental physiological perturbations are outside scope.
 # 42193332	Candrea et al., 2026	IBS, anxiety and autoimmune disorders. Establish whether SCFAs were directly quantified and whether anxiety was clinically ascertained.
 # 41589469	Li et al., 2026	H. pylori infection in AD. The principal reported metabolite is a bile acid derivative, rather than a conventional VOC. Verify whether eligible VOCs were measured.
 # 41014409	Mangaroo-Pillay et al., 2025	GC×GC-TOFMS metabolomics in tuberculous meningitis. Establish whether the reported metabolites are natively volatile or rendered volatile through derivatisation.
@@ -2601,11 +2601,48 @@ cat(
 View(voc_final)
 
 
+#Just focusing on parkinsons papers
+
+parkinsons_papers <- voc_final %>%
+  filter(
+    str_detect(
+      coalesce(Candidate_disorder, ""),
+      regex("Parkinson", ignore_case = TRUE)
+    )
+  )
+
+View(parkinsons_papers)
 
 
+# DO we have these papers?
+# Walton-Doyle, C., Heim, B., Sinclair, E. et al. Classification of Parkinson’s disease and isolated REM sleep behaviour disorder: delineating progression markers from the sebum volatilome. npj Parkinsons Dis. 11, 202 (2025). https://doi.org/10.1038/s41531-025-01026-8
+# n.b Walton-Doyle et al. (2025) was identified by our original search but subsequently removed during manual screening because of potential cohort overlap.
 
+reinstate_pmids <- c(
+  "31041379", # Trivedi 2019
+  "33655068", # Sinclair 2021
+  "40664681"  # Walton-Doyle 2025
+)
 
+voc_final <- bind_rows(
+  voc_final %>%
+    mutate(PMID = as.character(PMID)
+           ),
+  
+  voc_final_original %>%
+    mutate(PMID = as.character(PMID)
+           ) %>%
+    filter(PMID %in% reinstate_pmids)
+  ) %>%
+  distinct(PMID, .keep_all = TRUE) %>%
+  arrange(as.integer(Year), First_author)
 
+parkinsons_papers <- voc_final %>%
+  filter(str_detect(
+    coalesce(Candidate_disorder, ""),
+    regex("Parkinson", ignore_case = TRUE)
+  )) %>%
+  distinct(PMID, .keep_all = TRUE)
 
 
 
@@ -3258,4 +3295,112 @@ p_all <- wrap_plots(
 )
 
 print(p_all)
+
+
+## Inspecting further phenotypes
+
+unspecified_psychiatric <- voc_final %>%
+  filter(
+    str_detect(
+      coalesce(Candidate_disorder, ""),
+      regex("unspecified psychiatric", ignore_case = TRUE)
+    )
+  ) %>%
+  distinct(PMID, .keep_all = TRUE) %>%
+  arrange(as.integer(Year), First_author) %>%
+  select(
+    PMID, Year, First_author, Title,
+    Candidate_disorder,
+    Candidate_phenotype_group,
+    Candidate_biospecimen,
+    Candidate_platform,
+    Abstract
+  )
+
+View(unspecified_psychiatric)
+
+
+library(dplyr)
+library(stringr)
+library(purrr)
+
+voc_final <- voc_final %>%
+  mutate(
+    Candidate_disorder = case_when(
+      
+      # Schizophrenia
+      str_detect(
+        coalesce(Abstract, ""),
+        regex("schizophren", ignore_case = TRUE)
+      ) ~ map_chr(
+        str_split(Candidate_disorder, ";\\s*"),
+        ~ paste(
+          .x[!.x %in% "Unspecified psychiatric disorder"],
+          collapse = "; "
+        )
+      ),
+      
+      # Autism spectrum disorder
+      str_detect(
+        coalesce(Abstract, ""),
+        regex("autis", ignore_case = TRUE)
+      ) &
+        str_detect(
+          coalesce(Candidate_disorder, ""),
+          fixed("Autism spectrum disorder")
+        ) ~ map_chr(
+          str_split(Candidate_disorder, ";\\s*"),
+          ~ paste(
+            .x[!.x %in% c(
+              "Unspecified psychiatric disorder",
+              "Unspecified neurodevelopmental disorder"
+            )],
+            collapse = "; "
+          )
+        ),
+      
+      TRUE ~ Candidate_disorder
+    )
+  )
+
+
+
+voc_final <- voc_final %>%
+  mutate(
+    Candidate_disorder = if_else(
+      PMID == 36590606,
+      "Depression",
+      Candidate_disorder),
+    Candidate_disorder = if_else(
+      PMID == 39184374,
+      "Attention deficit hyperactivity disorder",
+      Candidate_disorder
+    ),
+    Candidate_phenotype_group = if_else(
+      PMID == 39184374,
+      "Neurodevelopmental disorders",
+      Candidate_phenotype_group),
+    Candidate_disorder = if_else(
+      PMID == 40142833,
+      "Bipolar disorder",
+      Candidate_disorder
+    ),
+    Candidate_phenotype_group = if_else(
+      PMID == 40142833,
+      "Neuropsychiatric disorders",
+      Candidate_phenotype_group
+    )
+  )
+
+
+
+unspecified_neurodegeneration <- voc_final %>%
+  filter(
+    str_detect(
+      coalesce(Candidate_disorder, ""),
+      fixed("Unspecified neurodegeneration")
+    )
+  )
+
+View(unspecified_neurodegeneration)
 
